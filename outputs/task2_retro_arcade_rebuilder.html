@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Retro Arcade Brick Breaker</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #020617;
+      color: #e2e8f0;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      width: 640px;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+    canvas {
+      border: 1px solid #1e293b;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div>
+    <div class="hud">
+      <div>Score: <span id="score">0</span></div>
+      <div>Controls: ArrowLeft / ArrowRight</div>
+    </div>
+    <canvas id="game" width="640" height="480"></canvas>
+  </div>
+
+  <script>
+    const spec = {
+      canvas: { width: 640, height: 480, background: "#090d16" },
+      paddle: { width: 100, height: 14, color: "#f97316", speed: 8 },
+      ball: { radius: 7, vx: 4, vy: -4, color: "#ffffff" },
+      grid: {
+        rows: 4,
+        cols: 8,
+        brick_width: 68,
+        brick_height: 20,
+        row_colors: ["#ef4444", "#f59e0b", "#10b981", "#06b6d4"]
+      }
+    };
+
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    const scoreEl = document.getElementById("score");
+
+    let score = 0;
+    let paddleX = (spec.canvas.width - spec.paddle.width) / 2;
+    const paddleY = spec.canvas.height - 36;
+    let ballX = spec.canvas.width / 2;
+    let ballY = paddleY - spec.ball.radius - 2;
+    let vx = spec.ball.vx;
+    let vy = spec.ball.vy;
+
+    const keys = { left: false, right: false };
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") keys.left = true;
+      if (e.key === "ArrowRight") keys.right = true;
+    });
+    window.addEventListener("keyup", (e) => {
+      if (e.key === "ArrowLeft") keys.left = false;
+      if (e.key === "ArrowRight") keys.right = false;
+    });
+
+    const gap = 8;
+    const totalGridWidth = spec.grid.cols * spec.grid.brick_width + (spec.grid.cols - 1) * gap;
+    const offsetX = Math.floor((spec.canvas.width - totalGridWidth) / 2);
+    const offsetY = 48;
+
+    const bricks = [];
+    for (let r = 0; r < spec.grid.rows; r++) {
+      for (let c = 0; c < spec.grid.cols; c++) {
+        bricks.push({
+          x: offsetX + c * (spec.grid.brick_width + gap),
+          y: offsetY + r * (spec.grid.brick_height + gap),
+          w: spec.grid.brick_width,
+          h: spec.grid.brick_height,
+          color: spec.grid.row_colors[r % spec.grid.row_colors.length],
+          alive: true
+        });
+      }
+    }
+
+    function resetBall() {
+      paddleX = (spec.canvas.width - spec.paddle.width) / 2;
+      ballX = spec.canvas.width / 2;
+      ballY = paddleY - spec.ball.radius - 2;
+      vx = spec.ball.vx;
+      vy = spec.ball.vy;
+    }
+
+    function update() {
+      if (keys.left) paddleX = Math.max(0, paddleX - spec.paddle.speed);
+      if (keys.right) paddleX = Math.min(spec.canvas.width - spec.paddle.width, paddleX + spec.paddle.speed);
+
+      ballX += vx;
+      ballY += vy;
+
+      if (ballX - spec.ball.radius <= 0 || ballX + spec.ball.radius >= spec.canvas.width) vx *= -1;
+      if (ballY - spec.ball.radius <= 0) vy *= -1;
+
+      if (
+        ballY + spec.ball.radius >= paddleY &&
+        ballY - spec.ball.radius <= paddleY + spec.paddle.height &&
+        ballX >= paddleX &&
+        ballX <= paddleX + spec.paddle.width &&
+        vy > 0
+      ) {
+        vy *= -1;
+      }
+
+      for (const b of bricks) {
+        if (!b.alive) continue;
+        if (
+          ballX + spec.ball.radius > b.x &&
+          ballX - spec.ball.radius < b.x + b.w &&
+          ballY + spec.ball.radius > b.y &&
+          ballY - spec.ball.radius < b.y + b.h
+        ) {
+          b.alive = false;
+          vy *= -1;
+          score += 10;
+          scoreEl.textContent = String(score);
+          break;
+        }
+      }
+
+      if (ballY - spec.ball.radius > spec.canvas.height) resetBall();
+    }
+
+    function draw() {
+      ctx.fillStyle = spec.canvas.background;
+      ctx.fillRect(0, 0, spec.canvas.width, spec.canvas.height);
+
+      for (const b of bricks) {
+        if (!b.alive) continue;
+        ctx.fillStyle = b.color;
+        ctx.fillRect(b.x, b.y, b.w, b.h);
+      }
+
+      ctx.fillStyle = spec.paddle.color;
+      ctx.fillRect(paddleX, paddleY, spec.paddle.width, spec.paddle.height);
+
+      ctx.beginPath();
+      ctx.arc(ballX, ballY, spec.ball.radius, 0, Math.PI * 2);
+      ctx.fillStyle = spec.ball.color;
+      ctx.fill();
+    }
+
+    function loop() {
+      update();
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
