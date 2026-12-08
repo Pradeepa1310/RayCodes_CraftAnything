@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 <div align="center">
   <a href="https://youtu.be/eeaPJOVtqVc">
     <img src="https://img.youtube.com/vi/eeaPJOVtqVc/0.jpg" alt="Craft Anything GitHub: Clone ANY App UI in Seconds Without Code!">
@@ -90,3 +91,6 @@ Connect to the 'craft-anything' MCP server. Inspect the form workflow in 'inputs
 ## 🏷️ Search Tags & Keywords
 
 `Craft Anything` `Craft Anything GitHub` `Craft Anything Rust` `Craft Anything MCP` `Craft Anything CLI` `reverse engineer AI` `website cloning` `local app cloner` `Craft Anything AI` `AI website clone` `reverse engineering` `clean room AI` `artcraft craft anything` `rea anything` `rea github` `github rea` `rea anything github` `reverse engineer anything github` `reverse engineer anything` `craftanything` `craft-anything` `rea reverse engineer anything` `craft-anything github` `rea local setup` `ai app clone`
+=======
+# Codespace_AI
+>>>>>>> origin/main
